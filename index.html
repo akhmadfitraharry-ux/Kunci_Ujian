@@ -1,0 +1,104 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Pemilik Ujian</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#0f766e"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f1e9;--p:#fffdf9;--ink:#1f2a2e;--mut:#6b7478;--line:#e4dccf;--teal:#0f766e;--red:#b91c1c}
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:16px}
+.w{max-width:760px;margin:0 auto}h1{font-family:Georgia,serif;margin:6px 0}h2{font-size:18px;margin:26px 0 8px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}input,select,textarea{width:100%;padding:11px 12px;font-size:15px;border:1.5px solid var(--line);border-radius:10px;background:var(--p);font-family:inherit}
+button{padding:10px 14px;border:0;border-radius:10px;background:var(--teal);color:#fff;font-weight:700;font-size:14px;cursor:pointer;margin:6px 6px 0 0}button.s{background:#efe8da;color:var(--ink)}
+.c{background:var(--p);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:10px}.r{background:#fff4de;border:1px solid #f1d9a3;border-radius:10px;padding:10px 12px;font-size:13px;margin:10px 0}
+.k{font-family:monospace;font-size:22px;letter-spacing:2px;color:var(--teal);font-weight:700;margin:6px 0}.m{color:var(--mut);font-size:13px}.e{color:var(--red);font-weight:600;min-height:20px;margin:6px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}.ft{text-align:center;margin-top:24px;font-size:12px;color:var(--mut)}
+.wr{background:#fdecec;border:1px solid #f3b8b8}.ok2{background:#e7f5ee;border:1px solid #b9dfca}.ex{color:var(--red);font-weight:700}.sd{color:#b45309;font-weight:700}
+.bar{height:8px;background:#efe8da;border-radius:6px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--teal);width:0}</style></head><body><div class="w">
+<h1>Pemilik Aplikasi Ujian</h1>
+<div class="r"><b>Rahasia:</b> halaman ini hanya untuk Anda. <b>Jangan diunggah</b> ke Netlify/GitHub dan jangan dibagikan. Simpan di HP atau komputer Anda saja.</div>
+<div class="c"><label>URL Supabase</label><input id="url" placeholder="https://xxxx.supabase.co"><label>Kunci anon / publishable</label><input id="key" placeholder="eyJ... atau sb_publishable_...">
+<label>Sandi pemilik (yang Anda tulis di schema.sql)</label><div style="display:flex;gap:6px"><input id="sandi" type="password" style="flex:1"><button type="button" class="s" id="mata" onclick="lihat('sandi',this)" title="Perlihatkan / sembunyikan" style="width:auto;margin:0">👁</button></div><button class="s" onclick="simpan()">Simpan di perangkat ini</button><div class="m">Tersimpan hanya di browser ini.</div></div>
+<h2>Buat kode aktivasi</h2>
+<div class="c"><label>Tempel pesan WhatsApp dari guru (paket & nama terisi otomatis)</label><textarea id="pesan" rows="4" oninput="baca()"></textarea>
+<label>Masa aktif</label><select id="hari"><option value="183" selected>6 bulan (183 hari)</option><option value="365">12 bulan (365 hari)</option><option value="99999">Selamanya (khusus pemilik)</option></select>
+<label>Catatan / nama guru</label><input id="cat"><label>Jumlah kode</label><input id="jml" type="number" value="1" min="1" max="50">
+<button onclick="buat()">Buat kode</button><div class="e" id="err"></div><div id="out"></div></div>
+<div id="pgCad" class="r"></div>
+<h2>Guru terdaftar</h2><div class="c"><div id="peringatan"></div><button class="s" onclick="muat()">↻ Muat daftar</button><div id="guru"></div></div>
+<h2>Cadangan semua guru</h2><div class="c"><div class="m">Mengunduh <b>semua soal (beserta gambar), daftar siswa, dan nilai</b> dari semua guru dalam satu berkas ZIP. Tiap kelas disimpan sebagai berkas terpisah yang bisa dipulihkan guru lewat tombol <b>Cadangan &gt; Pulihkan</b> di dasbor kelasnya. Kata sandi guru tidak ikut dicadangkan. Lakukan minimal seminggu sekali dan simpan di Google Drive atau flashdisk.</div>
+<button onclick="cadangSemua()">⬇ Cadangkan semua guru</button><div id="cdSt" class="m"></div><div class="bar"><i id="cdBar"></i></div></div>
+<h2>Email lupa sandi (Brevo)</h2><div class="c"><div class="m">Agar guru bisa mengatur ulang sandi lewat email. Daftar gratis di brevo.com, buat <b>kunci API</b> (SMTP &amp; API, API Keys), dan daftarkan email pengirim di menu Senders. Lalu isi di bawah.</div>
+<label>Kunci API Brevo (kosongkan bila tidak diganti)</label><div style="display:flex;gap:6px"><input id="bvKey" type="password" autocomplete="off" style="flex:1"><button type="button" class="s" onclick="lihat('bvKey',this)" style="width:auto;margin:0">👁</button></div><label>Email pengirim (sudah diverifikasi di Brevo)</label><input id="bvPengirim" type="email"><label>Nama pengirim</label><input id="bvNama" value="Ujian Online">
+<button onclick="emailSimpan()">Simpan</button> <button class="s" onclick="emailTes()">Kirim email tes</button><div id="bvSt" class="m"></div></div>
+<h2>Kode terbaru</h2><div class="c"><div id="kode" class="m">Tekan "Muat daftar".</div></div>
+<div class="ft">Design by Akhmad Fitra Harry, S.Pd</div></div>
+<script>
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+for(const k of['url','key','sandi'])try{$(k).value=localStorage.getItem('pm_'+k)||''}catch(e){}
+function lihat(id,b){const e=$(id),t=e.type==='password';e.type=t?'text':'password';b.textContent=t?'🙈':'👁'}
+function kunciBahaya(k){return /^sb_secret_/.test(k)||/service_role/i.test(k)||(/^eyJ/.test(k)&&(()=>{try{return JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='service_role'}catch(e){return false}})())}
+function simpan(){if(kunciBahaya($('key').value.trim())){$('err').textContent='DITOLAK: itu kunci RAHASIA (secret/service_role). Isi dengan kunci "publishable" (sb_publishable_...) atau "anon" dari Supabase > Project Settings > API Keys. Kunci rahasia yang sudah terlihat orang lain sebaiknya dibuat ulang (rotate).';return}
+ for(const k of['url','key','sandi'])try{localStorage.setItem('pm_'+k,$(k).value.trim())}catch(e){};$('err').textContent='Tersimpan.'}
+async function api(a,d){const u=$('url').value.trim().replace(/\/+$/,''),k=$('key').value.trim();if(kunciBahaya(k))throw new Error('Kunci yang diisi adalah kunci RAHASIA. Ganti dengan kunci publishable/anon.');if(!u||!k)throw new Error('Isi URL Supabase dan kunci dulu.');
+ const h={'Content-Type':'application/json',apikey:k};if(!/^sb_/.test(k))h.Authorization='Bearer '+k;
+ const r=await fetch(u+'/rest/v1/rpc/api',{method:'POST',headers:h,body:JSON.stringify({p_action:a,p_data:Object.assign({sandi:$('sandi').value},d||{})})});const j=await r.json();
+ if(j.ok===undefined)throw new Error(j.message||'Server tidak membalas dengan benar.');if(!j.ok)throw new Error(j.msg);return j}
+function baca(){const t=$('pesan').value,p=t.match(/Paket:\s*(6 bulan|12 bulan)/i),n=t.match(/Nama guru\/sekolah:\s*(.+?)(?=\s+Email:|\s+Paket:|\s+Mohon|\n|$)/i);
+ if(p)$('hari').value={'6 bulan':'183','12 bulan':'365'}[p[1].toLowerCase()];if(n)$('cat').value=n[1].trim()}
+const NAMA_HARI={183:'6 bulan',365:'12 bulan',99999:'selamanya'};
+async function buat(){$('err').textContent='';$('out').innerHTML='';
+ try{const h=+$('hari').value,r=await api('pemilik_kode',{hari:h,jumlah:+$('jml').value||1,catatan:$('cat').value.trim()});
+  window._b=r.kode.map(k=>'Kode aktivasi Aplikasi Ujian Online'+($('cat').value?' untuk '+$('cat').value:'')+':\n\n'+k+'\n\nPaket '+(NAMA_HARI[h]||h+' hari')+'. Buka aplikasi > Ruang guru > Daftar guru baru, isi data, tempel kode ini pada kolom kode aktivasi. Jika sudah punya akun: Ruang guru > Masuk > tombol "Masukkan kode aktivasi / perpanjang". Kode hanya bisa dipakai satu kali.');
+  $('out').innerHTML=r.kode.map((k,i)=>'<div class="c"><div class="k">'+esc(k)+'</div><button class="s" onclick="salin('+i+')">Salin / bagikan balasan WhatsApp</button></div>').join('')}catch(e){$('err').textContent=e.message}}
+function salin(i){const t=window._b[i];if(window.PemilikApp){PemilikApp.bagikan(t);return}(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{},()=>prompt('Salin:',t))}
+function sisaTeks(g){if(/^9999/.test(g.aktifSampai))return'<span class="m">selamanya</span>';const d=g.sisaHari;
+ return d<0?'<span class="ex">Berakhir '+(-d)+' hari lalu</span>':d===0?'<span class="ex">Berakhir hari ini</span>':d<=30?'<span class="sd">'+d+' hari lagi</span>':d+' hari'}
+async function muat(){try{emailStatus();const r=await api('pemilik_daftar');
+ const dekat=r.guru.filter(g=>!/^9999/.test(g.aktifSampai)&&g.sisaHari<=30).sort((a,b)=>a.sisaHari-b.sisaHari);
+ $('peringatan').innerHTML=dekat.length?'<div class="r wr"><b>⚠ '+dekat.length+' guru masa aktifnya habis atau hampir habis (30 hari ke depan):</b><ul style="margin:6px 0 0;padding-left:18px">'+dekat.map(g=>'<li>'+esc(g.nama)+' ('+esc(g.email)+') - '+sisaTeks(g)+' <button class="s" onclick="perp(\''+esc(g.email)+'\')">+ Hari</button></li>').join('')+'</ul><div class="m" style="margin-top:6px">Setelah masa aktif habis, kelas guru tertutup untuk siswa (guru tetap bisa melihat nilai). Hubungi guru dan perpanjang sebelum ulangan.</div></div>':'<div class="r ok2">✓ Tidak ada guru yang masa aktifnya habis dalam 30 hari ke depan.</div>';
+ $('guru').innerHTML=(r.dbMB?'<div class="m">Ukuran database: <b>'+r.dbMB+' MB</b> dari 500 MB (paket gratis Supabase).</div>':'')+(r.guru.length?'<div style="overflow:auto"><table><tr><th>Nama</th><th>Aktif sampai</th><th>Kelas</th><th>Siswa</th><th>Lampiran</th><th>Hasil</th><th>Terakhir</th><th></th></tr>'+r.guru.map(g=>'<tr><td>'+esc(g.nama)+'<br><small>'+esc(g.email)+'</small></td><td>'+(/^9999/.test(g.aktifSampai)?'Selamanya':esc(g.aktifSampai))+'<br><small>'+sisaTeks(g)+'</small></td><td>'+g.kelas+'/'+g.maksKelas+'</td><td>'+g.siswa+'/'+g.maksSiswa+'</td><td>'+g.lampiranMB+'/'+g.maksLampiranMB+' MB</td><td>'+g.hasil+'</td><td><small>'+(g.terakhir?esc(String(g.terakhir).slice(0,10)):'-')+'</small></td><td><button class="s" onclick="perp(\''+esc(g.email)+'\')">+ Hari</button><button class="s" onclick="kuota(\''+esc(g.email)+'\','+g.maksKelas+','+g.maksSiswa+','+g.maksLampiranMB+')">Kuota</button><button class="s" onclick="nonaktif(\''+esc(g.email)+'\')">Nonaktifkan</button><button class="s" onclick="reset(\''+esc(g.email)+'\')">Reset sandi</button></td></tr>').join('')+'</table></div>':'<p class="m">Belum ada guru.</p>')+'<div class="r" style="margin-top:10px"><b>Pembersihan otomatis hasil lama</b><div class="m">Hapus hasil ujian yang lebih tua dari N bulan setiap minggu (0 = mati). Pastikan guru sudah mencadangkan.</div><input id="rtn" type="number" min="0" max="60" value="'+(r.retensiBulan||0)+'" style="width:90px"> bulan <button class="s" onclick="retensi()">Simpan</button></div>';
+ $('kode').innerHTML=r.kode.length?'<table><tr><th>Kode</th><th>Hari</th><th>Catatan</th><th>Status</th></tr>'+r.kode.map(c=>'<tr><td style="font-family:monospace">'+esc(c.kode)+'</td><td>'+(c.hari>=99999?'Selamanya':c.hari)+'</td><td>'+esc(c.catatan)+'</td><td>'+(c.dipakai?'dipakai':'<b>belum</b>')+'</td></tr>').join('')+'</table>':'Belum ada kode.'}catch(e){$('err').textContent=e.message}}
+async function kuota(e,k,sw,l){const a=prompt('Maks. kelas untuk '+e+' (1-20):',k);if(a===null)return;const b=prompt('Maks. siswa:',sw);if(b===null)return;const c=prompt('Maks. lampiran (MB):',l);if(c===null)return;try{const r=await api('pemilik_kuota',{email:e,maksKelas:+a,maksSiswa:+b,maksLampiranMB:+c});alert(r.msg);muat()}catch(x){alert(x.message)}}
+async function nonaktif(e){if(!confirm('Nonaktifkan akun '+e+'? Guru akan keluar dan kelasnya tertutup untuk siswa.'))return;try{const r=await api('pemilik_nonaktif',{email:e});alert(r.msg);muat()}catch(x){alert(x.message)}}
+async function retensi(){try{const r=await api('pemilik_retensi',{bulan:+$('rtn').value||0});alert(r.msg)}catch(x){alert(x.message)}}
+async function perp(e){const h=prompt('Tambah berapa hari untuk '+e+'?','30');if(!h)return;try{const r=await api('pemilik_perpanjang',{email:e,hari:+h});alert(r.msg);muat()}catch(x){alert(x.message)}}
+async function reset(e){const b=prompt('Kata sandi baru untuk '+e+' (min. 6 karakter):');if(!b)return;try{const r=await api('pemilik_reset',{email:e,baru:b});alert(r.msg+'\nKirimkan sandi baru ini ke guru.')}catch(x){alert(x.message)}}
+
+/* ---- Unduh berkas (di aplikasi Android: disimpan ke folder Download) ---- */
+async function unduh(blob,nama){
+ if(window.PemilikApp){PemilikApp.mulai(nama);const T=3*1024*1024;
+  for(let o=0;o<blob.size;o+=T){const b64=await new Promise(ok=>{const f=new FileReader();f.onload=()=>ok(String(f.result).split(',')[1]);f.readAsDataURL(blob.slice(o,o+T))});PemilikApp.tambah(b64)}
+  PemilikApp.selesai(blob.type||'application/octet-stream');return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nama;a.click()}
+/* ---- Cadangan semua guru ---- */
+function nmFile(t){return String(t||'x').replace(/[^\w\-. ]+/g,'_').trim().slice(0,50)||'x'}
+async function emailStatus(){try{const r=await api('pemilik_email_status');$('bvSt').textContent=r.siap?'Aktif. Pengirim: '+r.pengirim:'Belum diatur.';if(r.pengirim)$('bvPengirim').value=r.pengirim;if(r.nama)$('bvNama').value=r.nama}catch(e){$('bvSt').textContent=e.message}}
+async function emailSimpan(){try{const r=await api('pemilik_email_simpan',{key:$('bvKey').value,pengirim:$('bvPengirim').value,nama:$('bvNama').value});$('bvKey').value='';$('bvSt').textContent=r.msg}catch(e){$('bvSt').textContent=e.message}}
+async function emailTes(){const t=prompt('Kirim email tes ke alamat:',$('bvPengirim').value);if(!t)return;try{const r=await api('pemilik_email_tes',{email:t});$('bvSt').textContent=r.msg}catch(e){$('bvSt').textContent=e.message}}
+function tampilCad(){let t='';try{t=localStorage.getItem('pm_cadangan')||''}catch(e){}
+ const el=$('pgCad');if(!t){el.className='r wr';el.innerHTML='<b>💾 Belum pernah mencadangkan data guru.</b> Tekan <b>Cadangkan semua guru</b> di bawah sebelum dipakai ujian.';return}
+ const h=Math.floor((Date.now()-new Date(t).getTime())/864e5);
+ if(h>=7){el.className='r wr';el.innerHTML='<b>💾 Sudah '+h+' hari sejak cadangan terakhir.</b> Saatnya mencadangkan lagi (minimal seminggu sekali).'}
+ else{el.className='r ok2';el.innerHTML='💾 Cadangan terakhir: '+new Date(t).toLocaleString('id-ID')+' ('+(h<1?'hari ini':h+' hari lalu')+').'}}
+function muatJSZip(){return new Promise((ok,no)=>{if(window.JSZip)return ok(window.JSZip);const e=document.createElement('script');e.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';e.onload=()=>ok(window.JSZip);e.onerror=()=>ok(null);document.head.appendChild(e)})}
+async function cadangSemua(){
+ const st=$('cdSt'),bar=$('cdBar');st.textContent='Menyiapkan...';bar.style.width='0';
+ try{
+  const d=await api('pemilik_cadangan'),total=d.guru.reduce((a,g)=>a+g.kelas.length,0);let n=0;
+  const J=await muatJSZip(),zip=J?new J():null,semua={versi:1,dibuat:new Date().toISOString(),guru:[]};
+  const tgl=new Date().toISOString().slice(0,10);
+  for(const g of d.guru){
+   const gg={nama:g.nama,email:g.email,aktifSampai:g.aktifSampai,kelas:[]};
+   for(const k of g.kelas){
+    st.textContent='Mengunduh kelas '+(++n)+' dari '+total+': '+g.nama+' / '+k.judul;bar.style.width=(total?n/total*100:100)+'%';
+    const c=await api('pemilik_cadangan',{kelas:k.id,tz:Intl.DateTimeFormat().resolvedOptions().timeZone});delete c.ok;c.versi=1;
+    if(zip)zip.file('Guru/'+nmFile(g.nama)+'__'+nmFile(g.email)+'/'+nmFile(k.judul)+'__'+k.id.slice(0,6)+'.json',JSON.stringify(c));else gg.kelas.push(c);
+   }
+   semua.guru.push(gg);
+  }
+  if(zip){zip.file('_daftar_guru.json',JSON.stringify({dibuat:semua.dibuat,guru:d.guru.map(g=>({nama:g.nama,email:g.email,aktifSampai:g.aktifSampai,jumlahKelas:g.kelas.length}))},null,1));
+   zip.file('BACA-SAYA.txt','Cadangan Aplikasi Ujian Online - '+tgl+'\r\nTiap berkas .json di folder Guru adalah cadangan satu kelas.\r\nUntuk memulihkan: guru masuk > buka kelas > Cadangan > Pulihkan > pilih berkas .json kelas itu.\r\nKata sandi guru tidak ikut dicadangkan.\r\n');
+   var blob=await zip.generateAsync({type:'blob',compression:'DEFLATE'}),nama='Cadangan_Ujian_'+tgl+'.zip'}
+  else{var blob=new Blob([JSON.stringify(semua)],{type:'application/json'}),nama='Cadangan_Ujian_'+tgl+'.json'}
+  await unduh(blob,nama);
+  try{localStorage.setItem('pm_cadangan',new Date().toISOString())}catch(e){}
+  bar.style.width='100%';st.textContent='Selesai: '+d.guru.length+' guru, '+total+' kelas. Berkas '+nama+' diunduh. Simpan di tempat yang aman.';tampilCad()
+ }catch(e){st.textContent='';$('err').textContent=e.message;alert(e.message)}}
+tampilCad();
+</script><script>if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script></body></html>
